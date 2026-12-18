@@ -60,6 +60,8 @@ Good to know:
 
 - **Start with a small folder.** 175 files took 3 seconds and 6,000 files (31 MB) took 44 seconds, but 68,000
   files (392 MB) took 79 minutes, used 13 GB of memory and produced a 2 GB index.
+- On a big index the first search of a session is slow. It took 17 seconds on that 68,000-file index, and
+  about a second for each search after that.
 - Files that are not text, and files over 2 MB, are skipped. The summary counts them.
 - PDF and Word files need an extra package (`pymupdf`). We have not tested that.
 
