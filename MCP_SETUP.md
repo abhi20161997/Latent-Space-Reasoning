@@ -1,11 +1,12 @@
-# Use Atlas search from your AI agent
+# Try Atlas search with your AI agent, and measure whether it pays off
 
 Atlas builds a search index of a folder of text files on your computer. Your AI agent (Claude Code, Codex,
 Cursor) can then ask it "where is this discussed?" and get back a short list of files and line numbers to open,
 instead of searching the whole folder itself. Atlas runs entirely on your machine.
 
-This guide takes you from nothing to a working setup in five steps. Every command is copy and paste. The only
-things you change are `/path/to/your/folder` and the example questions.
+The question to answer is simple: **does Atlas make your agent cheaper without making its answers worse?**
+Steps 1 to 5 set it up. Steps 6 and 7 are the test itself and how to report it. Every command is copy and
+paste. The only things you change are `/path/to/your/folder` and the example questions.
 
 **You need:** a Mac or Linux terminal, `git`, Python 3.11 or newer (check with `python3 --version`), and a
 folder of text files to search, such as code, notes, Markdown or emails saved as text.
@@ -139,14 +140,69 @@ Agents do not always think to use a new tool. To make it a habit, put this in th
 In our tests with Claude Code, the agent used the tool in 21 of 21 runs when this text was sent along with
 the question, and in 12 of 21 runs without it.
 
-## 5. Keep the index up to date
+## 5. Keep everything up to date
 
-When your files change, run the first command from step 2 again. It only re-reads what changed, and your agent
-sees the update without a restart. Adding one file to a 6,000-file folder took 3.7 seconds.
+**The code and this guide.** Before each session, run `cd ~/Latent-Space-Reasoning && git pull`. That brings in
+fixes and updates, including fixes for problems other people reported. [Latest changes](#latest-changes) near
+the end says what is new.
 
-To get the newest version of this guide and the code: `cd ~/Latent-Space-Reasoning && git pull`
+**Your index.** When your files change, run the first command from step 2 again. It only re-reads what changed,
+and your agent sees the update without a restart. Adding one file to a 6,000-file folder took 3.7 seconds.
+
+## 6. Run the comparison
+
+This is the point of the exercise. You ask the same questions with and without Atlas and see what changes.
+
+1. **Pick five questions.** Choose things you would really ask your agent about this folder, where you already
+   know what a good answer looks like. Word two of them differently from how the files put it, because that is
+   where results differed most in our tests.
+2. **Round one, without Atlas.** Atlas must not be connected. Do this round before step 3, or disconnect it
+   first (`claude mcp remove atlas -s local`, `codex mcp remove atlas`, or switch it off in Cursor), and leave
+   out the instruction text from step 4. Ask each question in a new session.
+3. **Round two, with Atlas.** Connect it (step 3) and add the instruction text (step 4). Ask the same five
+   questions, each in a new session, with the same model as round one.
+4. **After every session, write down two things:** how much it used, and whether the answer was right. In round
+   two, also note whether the agent called `atlas_orient`.
+
+How much it used: in Claude Code, type `/cost` before you close the session. In other agents, use whatever token
+or cost figure the session shows. If yours shows none, count the tool calls the agent made.
+
+Good to know:
+
+- Judge by the total over all your questions. The same question can cost very different amounts from one run to
+  the next.
+- Atlas has a cost of its own. In Claude Code, having it connected added about 1,500 tokens to every request, and
+  each search result was about 3,700 tokens. It pays off only if it saves more searching than that.
+- Either index will do to start. The semantic index (below) is the project's own baseline, so repeat round two
+  with it if you have time, and say which index you used.
+
+## 7. Report your results
+
+Send this to whoever asked you to test. For a team, one shared thread works well.
+
+```
+Atlas comparison
+Self-test line: (the first line mcp_selftest.py prints)
+Agent and model:
+Folder: (what it is, roughly how many files)
+Index: keyword or semantic
+
+Q1: (the question in a few words)
+  without Atlas: (tokens or cost) | answer right / partly / wrong
+  with Atlas:    (tokens or cost) | answer right / partly / wrong | called atlas_orient yes / no
+Q2:
+Q3:
+Q4:
+Q5:
+
+Totals: without ____ | with ____
+Verdict: cheaper / about the same / dearer, and quality same / better / worse
+Problems or surprises:
+```
 
 ## If something goes wrong
+
+Problems people have hit so far, and what fixed them. This list grows as reports come in.
 
 | What you see | What it means | What to do |
 |---|---|---|
@@ -155,10 +211,15 @@ To get the newest version of this guide and the code: `cd ~/Latent-Space-Reasoni
 | `No atlas at ...` | There is no index at that path. | Run step 2, or correct the path after `--index`. |
 | `destination path 'Latent-Space-Reasoning' already exists` | Your home folder already has a folder with that name. | Rename the old folder, then run step 1 again. |
 | The agent does not show `atlas`, or it is not connected. | Either Atlas or the agent setup is broken. | Run `cd ~/Latent-Space-Reasoning && .venv/bin/python mcp_selftest.py ~/atlas-index "a question"`. If that prints results, Atlas is fine: redo step 3 from inside your folder. |
-| The agent tries to open a file that "does not exist". | It misread a path from Atlas. | Start the agent inside the folder you indexed, and add the instruction text from step 4. |
+| The agent tries to open a file that "does not exist". | It misread a path from Atlas, which does not say what its paths are relative to. The maintainer has confirmed this and plans a fix. | Start the agent inside the folder you indexed, and add the instruction text from step 4. |
 | `atlas_orient failed: internal error` | We saw this when a semantic index was used without its extra packages. | Run the install lines from the semantic section below. |
 
-## Report a problem
+## Report a bug
+
+First look at the [open issues](https://github.com/dl1683/Latent-Space-Reasoning/issues). Someone may have
+reported it already, and the answer may be there.
+
+If it is new:
 
 1. Run `cd ~/Latent-Space-Reasoning && .venv/bin/python mcp_selftest.py` and copy what it prints.
 2. Open a new issue at <https://github.com/dl1683/Latent-Space-Reasoning/issues/new>.
@@ -190,13 +251,13 @@ Then do step 3 again with `atlas-index-semantic` in place of `atlas-index`. If y
 index, remove it first: `claude mcp remove atlas -s local` for Claude Code, `codex mcp remove atlas` for Codex.
 For Cursor, running the step 3 command again replaces the file.
 
-## Optional: is it saving you anything?
+## Latest changes
 
-Using the tool takes tokens too. In Claude Code, having it connected added about 1,500 tokens to every request,
-and each search result was about 3,700 tokens. To see whether it pays off on your work, ask the same question in
-two fresh sessions, once normally and once after telling the agent not to use atlas_orient, and compare the
-token or cost figures your agent reports. One question proves little, so try several, including some worded
-differently from your documents.
+- **18 December 2026.** Added the comparison and the report format (steps 6 and 7). The maintainer confirmed two
+  problems found while testing this guide and agreed both need fixing: the tool does not say what its file paths
+  are relative to, and the code cannot yet be installed with pip
+  ([issue #10](https://github.com/dl1683/Latent-Space-Reasoning/issues/10)).
+- **18 December 2026.** First version.
 
 ## What was checked
 
@@ -204,11 +265,11 @@ Last checked on 18 December 2026 against commit `a919232`.
 
 | Setup | What was run |
 |---|---|
-| macOS 26.3 on Apple Silicon, Python 3.14.2 | Every command in this guide, as written, in a fresh home folder. The self-test was also run with Python 3.12.9. |
+| macOS 26.3 on Apple Silicon, Python 3.14.2 | Every terminal command in this guide, as written, in a fresh home folder. The self-test was also run with Python 3.12.9. |
 | Claude Code 2.1.352 | Step 3, the connection check, and a real question answered through the tool. |
 | Codex CLI 0.171.0 | Step 3, and a real question answered through the tool. |
 | Cursor 3.0.16 | The file from step 3 matches the format the app expects, and it started the server correctly when another agent used it. **Not yet run inside Cursor.** |
 | Linux, Windows | Not tested. |
 
-The timings for the 6,000-file and 68,000-file folders, and the Claude Code figures in step 4 and in "is it
-saving you anything?", were measured at an earlier commit (`31fd05c`).
+The timings for the 6,000-file and 68,000-file folders, and the Claude Code figures in steps 4 and 6, were
+measured at an earlier commit (`31fd05c`). `/cost` is typed inside Claude Code and was not part of these checks.
