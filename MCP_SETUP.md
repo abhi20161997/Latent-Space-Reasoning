@@ -1,4 +1,4 @@
-# Try Atlas search with your AI agent, and measure whether it pays off
+# Test Atlas search with your AI agent
 
 Atlas builds a search index of a folder of text files on your computer. Your AI agent (Claude Code, Codex,
 Cursor) can then ask it "where is this discussed?" and get back a short list of files and line numbers to open,
@@ -9,9 +9,9 @@ uses a hosted model, the model's provider receives your questions, Atlas's resul
 opens, just as it does when the agent reads files without Atlas. Check that this is allowed before you connect
 a folder of private files.
 
-The question to answer is simple: **does Atlas make your agent cheaper without making its answers worse?**
-Steps 1 to 5 set it up. Steps 6 and 7 are the test itself and how to report it. Every command is copy and
-paste. The only things you change are `/path/to/your/folder` and the example questions.
+**The aim is to see how your agent does with and without Atlas on your own work.** Steps 1 to 5 set it up.
+Steps 6 and 7 are the test itself and how to report it. Every command is copy and paste. The only things you
+change are `/path/to/your/folder` and the example questions.
 
 **You need:** a Mac or Linux terminal, `git`, Python 3.11 or newer (check with `python3 --version`), and a
 folder of text files to search, such as code, notes, Markdown or emails saved as text.
@@ -143,9 +143,6 @@ Agents do not always think to use a new tool. To make it a habit, put this in th
 > read the spans it points to, and use Grep only for anything it does not cover. The paths it returns are
 > relative to the current working directory.
 
-In our tests with Claude Code, the agent used the tool in 21 of 21 runs when this text was sent along with
-the question, and in 12 of 21 runs without it.
-
 ## 5. Keep everything up to date
 
 **The code and this guide.** Before each session, run `cd ~/Latent-Space-Reasoning && git pull`. That brings in
@@ -162,8 +159,8 @@ is a quick pilot: it shows whether Atlas looks worth it for your kind of work, b
 benchmark.
 
 1. **Pick five questions.** Choose things you would really ask your agent about this folder. Word two of them
-   differently from how the files put it, because that is where results differed most in our tests. Before you
-   run anything, **write down what a right answer must contain**, so you judge both rounds the same way.
+   differently from how the files put it. Before you run anything, **write down what a right answer must
+   contain**, so you judge both rounds the same way.
 2. **Round one, without Atlas.** Atlas must not be connected. Do this round before step 3, or disconnect it
    first (`claude mcp remove atlas -s local`, `codex mcp remove atlas`, or switch it off in Cursor), and leave
    out the instruction text from step 4. Ask each question in a new session.
@@ -182,8 +179,6 @@ Good to know:
 - Judge by the total over all your questions. The same question can cost very different amounts from one run to
   the next.
 - If several of you are testing, have about half do round two first, so the order evens out.
-- Atlas has a cost of its own. In Claude Code, having it connected added about 1,500 tokens to every request, and
-  each search result was about 3,700 tokens. It pays off only if it saves more searching than that.
 - Building the index costs time and disk space on your machine, not tokens. Report those separately (the
   template has a line for them).
 - Either index will do to start. The semantic index (below) is the project's own baseline, so repeat round two
@@ -295,5 +290,5 @@ Last checked on 22 December 2026 against the project's commit `04c38b9`.
 | Cursor 3.0.16 | The file from step 3 matches the format the app expects, and it started the server correctly when another agent used it. **Not yet run inside Cursor.** |
 | Linux, Windows | Not tested. |
 
-The timings for the 6,000-file and 68,000-file folders, and the Claude Code figures in steps 4 and 6, were
-measured at an earlier commit (`31fd05c`). `/cost` is typed inside Claude Code and was not part of these checks.
+The timings for the 6,000-file and 68,000-file folders were measured at an earlier commit (`31fd05c`). `/cost`
+is typed inside Claude Code and was not part of these checks.
