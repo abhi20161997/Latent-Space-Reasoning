@@ -244,8 +244,7 @@ If it is new:
 Issues are public. The self-test output is safe to share because it uses only its own sample files. Anything
 from your own folder contains your file names and words from your documents, so remove what is private first.
 
-If this guide itself is wrong or unclear, say so on
-[issue #10](https://github.com/dl1683/Latent-Space-Reasoning/issues/10).
+If this guide itself is wrong or unclear, say so in your team's thread.
 
 ## Optional: the semantic index
 
@@ -268,6 +267,10 @@ For Cursor, running the step 3 command again replaces the file.
 
 ## Latest changes
 
+- **22 December 2026.** Nothing to reinstall. This guide stays on the tested commit `04c38b9`, because the
+  project's newest code does not build an index on Macs yet
+  ([issue #12](https://github.com/dl1683/Latent-Space-Reasoning/issues/12)). It will move once a fix has landed
+  and been tested. Feedback about this guide now goes to your team's thread, because issue #10 is closed.
 - **18 December 2026, afternoon.** Moved to the project's commit `04c38b9`. Atlas now installs with
   `pip install -e .`, so step 3 no longer sets `PYTHONPATH`, and the tool now tells the agent that its paths are
   relative to the indexed folder. The self-test is now `.venv/bin/python -m atlas.selftest`. Step 6 asks you to
@@ -282,12 +285,12 @@ For Cursor, running the step 3 command again replaces the file.
 
 ## What was checked
 
-Last checked on 18 December 2026 against the project's commit `04c38b9`.
+Last checked on 22 December 2026 against the project's commit `04c38b9`.
 
 | Setup | What was run |
 |---|---|
 | macOS 26.3 on Apple Silicon, Python 3.14.2 | Every terminal command in this guide, as written, in a fresh home folder. The self-test was also run with Python 3.12.9. |
-| Claude Code 2.1.352 | Step 3, the connection check, and a real question answered through the tool. |
+| Claude Code 2.1.353 | Step 3, the connection check, and a real question answered through the tool. |
 | Codex CLI 0.171.0 | Step 3, and a real question answered through the tool. |
 | Cursor 3.0.16 | The file from step 3 matches the format the app expects, and it started the server correctly when another agent used it. **Not yet run inside Cursor.** |
 | Linux, Windows | Not tested. |
